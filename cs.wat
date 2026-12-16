@@ -1,0 +1,20 @@
+(module
+  (memory (export "mem") 1)
+  (func $unit (export "unit") (param $s i32) (result i32)
+    (if (i32.lt_u (local.get $s) (i32.const 60)) (then (return (i32.const 1))))
+    (if (i32.lt_u (local.get $s) (i32.const 3600)) (then (return (i32.const 60))))
+    (if (i32.lt_u (local.get $s) (i32.const 86400)) (then (return (i32.const 3600))))
+    (i32.const 86400))
+  (func (export "val") (param $s i32) (result i32)
+    (i32.div_u (local.get $s) (call $unit (local.get $s))))
+  (func (export "num") (param $len i32) (result i64)
+    (local $i i32) (local $d i32) (local $n i64)
+    (block $end
+      (loop $next
+        (br_if $end (i32.ge_u (local.get $i) (local.get $len)))
+        (local.set $d (i32.sub (i32.load8_u (local.get $i)) (i32.const 48)))
+        (if (i32.gt_u (local.get $d) (i32.const 9)) (then (return (i64.const 0))))
+        (local.set $n (i64.add (i64.mul (local.get $n) (i64.const 10)) (i64.extend_i32_u (local.get $d))))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $next)))
+    (local.get $n)))
